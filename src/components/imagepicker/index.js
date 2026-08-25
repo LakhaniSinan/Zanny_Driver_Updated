@@ -10,7 +10,7 @@ import {
 import {width} from 'react-native-dimension';
 import Styles from './style';
 import Entypo from 'react-native-vector-icons/Entypo';
-import * as CropImagePicker from 'react-native-image-crop-picker';
+import {launchImageLibrary} from 'react-native-image-picker';
 import {helper} from '../../helper';
 import {colors} from '../../constants/index';
 
@@ -25,25 +25,7 @@ const ImagePicker = ({
   const [filePath, setFilePath] = useState(null);
   const [isloading, setIsLoading] = useState(false);
 
-  const handleChangeIdImage = async () => {
-    CropImagePicker.openPicker({
-      width: 300,
-      height: 400,
-      cropping: true,
-    })
-      .then(image => {
-        let params = {
-          uri: image.path,
-          type: image.mime,
-          name: image.path,
-        };
-        uploadFunction(params);
-      })
-      .catch(err => {
-        console.log(err, 'ERRRRRRRRRRRRRRRR');
-      });
-
-    const uploadFunction = async params => {
+  const uploadFunction = async params => {
       console.log(params, 'paramsparamsparams');
       setIsLoading(true);
       try {
@@ -54,7 +36,24 @@ const ImagePicker = ({
         console.log(error, 'errorerrorerror');
         setIsLoading(false);
       }
-    };
+  };
+
+  const handleChangeIdImage = async () => {
+    const response = await launchImageLibrary({
+      mediaType: 'photo',
+      selectionLimit: 1,
+    });
+    const selectedImage = response.assets?.[0];
+
+    if (!selectedImage?.uri) {
+      return;
+    }
+
+    uploadFunction({
+      uri: selectedImage.uri,
+      type: selectedImage.type || 'image/jpeg',
+      name: selectedImage.fileName || `image_${Date.now()}.jpg`,
+    });
   };
 
   const CheckImage = () => {

@@ -9,7 +9,7 @@ import {
 import {width} from 'react-native-dimension';
 import Modal from 'react-native-modal';
 import {colors} from '../../../constants';
-import ImageCropPicker from 'react-native-image-crop-picker';
+import {launchImageLibrary} from 'react-native-image-picker';
 import Video from 'react-native-video';
 import {helper} from '../../../helper/index';
 
@@ -26,14 +26,17 @@ const OrderVideoModal = forwardRef(({handleOrderStatus}, ref) => {
 
   const selectVideo = async () => {
     try {
-      let res = await ImageCropPicker.openPicker({mediaType: 'video'});
-      console.log(res, 'Selected Video');
+      const response = await launchImageLibrary({
+        mediaType: 'video',
+        selectionLimit: 1,
+      });
+      const selectedVideo = response.assets?.[0];
 
-      if (res) {
+      if (selectedVideo?.uri) {
         setVideo({
-          uri: res.path,
-          type: res.mime,
-          fileName: res.filename || `video_${Date.now()}.mp4`,
+          uri: selectedVideo.uri,
+          type: selectedVideo.type || 'video/mp4',
+          fileName: selectedVideo.fileName || `video_${Date.now()}.mp4`,
         });
       }
     } catch (error) {
